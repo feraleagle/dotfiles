@@ -34,12 +34,6 @@ hl.window_rule({
 	opacity = "0.85",
 })
 
-hl.window_rule({
-	match = { class = "^(Audacious)$" },
-	workspace = "special:music",
-	opacity = "0.65 0.65",
-})
-
 -- Opacity Rules
 hl.window_rule({
 	match = { title = ".*YouTube.*" },

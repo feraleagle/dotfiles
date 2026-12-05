@@ -1,7 +1,7 @@
 
 [audacious]
 equalizer_active=TRUE
-equalizer_bands=0,4,4,0,0,0,0,0,0,0
+equalizer_bands=0,3,3,0,0,0,0,0,0,0
 equalizer_preamp=-3
 repeat=TRUE
 shuffle=TRUE
@@ -9,20 +9,20 @@ use_qt=FALSE
 use_xwayland=TRUE
 
 [audgui]
-eq_preset_win=0,0,453,231
+eq_preset_win=734,439,453,231
 equalizer_win=0,0,952,1042
-filebrowser_win=0,0,952,1042
-filesel_path=/home/eagle/Music
-info_win=0,0,952,1042
+filebrowser_win=484,33,952,1042
+filesel_path=/home/eagle/Music/Lyrical
+info_win=484,33,952,1042
 
 [filebrowser]
 file_path=/home/eagle/Music
 
 [gtkui]
-column_widths=10,307,313,10,175,175,10,100,45,10,275,275,275,10,275,175,75,10,50,50
+column_widths=10,307,313,10,528,175,10,100,45,10,275,275,275,10,275,175,75,10,50,50
 entry_count_visible=TRUE
 player_height=1042
-player_width=1910
+player_width=952
 player_x=5
 player_y=33
 
@@ -32,12 +32,12 @@ item0_pos=-1,0,0,948,514
 item1_name=Playlist Manager
 item1_pos=-1,0,0,948,514
 item2_name=Blur Scope
-item2_pos=-1,0,0,948,514
+item2_pos=-1,963,33,952,1042
 item_count=3
 
 [pipewire]
-volume_left=37
-volume_right=37
+volume_left=20
+volume_right=20
 
 [qtui]
 player_height=1042
@@ -54,5 +54,5 @@ skin=/usr/share/audacious/Skins/Default
 
 [speed-pitch]
 decouple=FALSE
-pitch=0.9
-speed=0.9
+pitch=0.937
+speed=0.937

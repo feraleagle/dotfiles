@@ -41,7 +41,6 @@ depends=(
     # ─────────────────────────────────────────────
     # Audio / Media
     # ─────────────────────────────────────────────
-    audacious
     playerctl
     pipewire
     wireplumber
