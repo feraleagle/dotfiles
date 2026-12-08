@@ -1,183 +1,270 @@
 # ***********************************************************************************************
 #                                      THE EAGLE'S .ZSHRC
-# ENVIRONMENT:     THE ARCH LINUX
+# ENVIRONMENT:     ARCH LINUX
 #                  HYPRLAND
 #
-# REQUIREMENTS:    ZOXIDE, EZA, LAZYGIT
-#                  ZSH-VI_MODE, NVIM
-#                  FZF, FZF-TAB
-#                  POWERLEVEL10K
-#                  ZSH-SYNTAX-HIGHLIGHTING
-#                  ZSH-AUTOSUGGESTIONS
+# REQUIRED:
+#   zoxide, eza, lazygit, gcc, g++, neovim
+#   zsh-vi-mode, fzf, fzf-tab, powerlevel10k
+#   zsh-syntax-highlighting, zsh-autosuggestions
+#
+# OPTIONAL:
+#   bat             - File previews (falls back to eza)
+#   wl-clipboard    - Wayland clipboard for Zsh Vi Mode
 # ***********************************************************************************************
 
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
+
+# ===============================================================================================
+# POWERLEVEL10K INSTANT PROMPT
+# ===============================================================================================
+
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+    source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
+
 
 # ===============================================================================================
 # POWERLEVEL10K
 # ===============================================================================================
-source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+if [[ -r /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme ]]; then
+    source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
+fi
+
+[[ -r "$HOME/.p10k.zsh" ]] && source "$HOME/.p10k.zsh"
+
 
 # ===============================================================================================
 # HISTORY CONFIGURATION
 # ===============================================================================================
 
-HISTFILE=~/.zsh_history          # location of the history file
-HISTFILESIZE=50000               # history limit of the file on disk
-HISTSIZE=50000                   # current session's history limit
-SAVEHIST=50000                   # upon exit zsh saves X many lines from memory -> history
-setopt EXTENDED_HISTORY          # Write the history file with timestamps
-setopt INC_APPEND_HISTORY        # Write to the history file immediately.
-setopt HIST_EXPIRE_DUPS_FIRST    # Expire duplicate entries first when trimming history.
-setopt HIST_IGNORE_DUPS          # Don't record an entry that was just recorded again.
-setopt HIST_IGNORE_ALL_DUPS      # Delete old recorded entry if new entry is a duplicate.
-setopt HIST_FIND_NO_DUPS         # Do not display a line previously found.
-setopt HIST_IGNORE_SPACE         # Don't record an entry starting with a space.
-setopt HIST_SAVE_NO_DUPS         # Don't write duplicate entries in the history file.
-setopt HIST_REDUCE_BLANKS        # Remove superfluous blanks before recording entry.
-setopt autocd                    # Type directory name to cd into it
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=60000
+SAVEHIST=50000
 
+setopt EXTENDED_HISTORY
+setopt INC_APPEND_HISTORY
+setopt HIST_EXPIRE_DUPS_FIRST
+setopt HIST_IGNORE_DUPS
+setopt HIST_IGNORE_ALL_DUPS
+setopt HIST_FIND_NO_DUPS
+setopt HIST_IGNORE_SPACE
+setopt HIST_SAVE_NO_DUPS
+setopt HIST_REDUCE_BLANKS
+
+
+# ===============================================================================================
+# SHELL OPTIONS
+# ===============================================================================================
+
+setopt autocd
 setopt numericglobsort
 setopt interactivecomments
 setopt nonomatch
 
-PROMPT_EOL_MARK=""                                 # Hide '%' when output lacks newline
-TIMEFMT=$'\nreal\t%E\nuser\t%U\nsys\t%S\ncpu\t%P'  # Better time command output
+PROMPT_EOL_MARK=""
+TIMEFMT=$'\nreal\t%E\nuser\t%U\nsys\t%S\ncpu\t%P'
+
 
 # ===============================================================================================
-# COMPLETION SETTINGS
+# COMPLETION CONFIGURATION
 # ===============================================================================================
 
-# Faster completion loading ⚡
-autoload -Uz compinit
+# Completion styles must be configured before compinit.
 
-# Compile the completion dump to binary for even more speed
-zcompdump="${ZDOTDIR:-$HOME/.zsh}/.zcompdump"
-if [[ -s "$zcompdump" && (! -s "${zcompdump}.zwc" || "$zcompdump" -nt "${zcompdump}.zwc") ]]; then
-    zcompile "$zcompdump"
-fi
-
-compinit -C
-
-# ===============================================================================================
-# ENHANCED COMPLETION 
-# ===============================================================================================
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 zstyle ':completion:*' completer _expand _complete
-zstyle ':completion:*' format 'Completing %d'
-zstyle ':completion:*' group-name ''
-zstyle ':completion:*' list-colors ''
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*' menu no
+
 zstyle ':completion:*' list-prompt '%SAt %p: Hit TAB for more, or the character to insert%s'
 zstyle ':completion:*' select-prompt '%SScrolling active: current selection at %p%s'
-zstyle ':completion:*' rehash true
-zstyle ':completion:*' use-compctl false
+
 zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'
 
-# ===============================================================================================
-# ALIASES & BINDINGS
-# ===============================================================================================
-
-# EZA Command
-alias l='eza -s=name --group-directories-first'                      # Shorthand ls
-alias ls='eza -s=name --icons --group-directories-first'             # Show Files
-alias ll='eza -l -s=name --icons --group-directories-first'          # List Files
-alias la='eza -A -s=name --icons --group-directories-first'          # Show Hidden Files
-alias lla='eza -la -s=name --icons --group-directories-first'        # List Hidden Files
-
-alias lt='eza -s=name --tree --icons --group-directories-first'               # Show Tree
-alias l2='eza -s=name --tree --icons --level=2 --group-directories-first'     # Show Tree LVL 2
-
-# Miscellaneous
-alias lg='lazygit'                                                            # Lazygit Shorthand
-alias dwd="aria2c -x 16 -s 16 --continue=true --retry-wait=2 --max-tries=0"   # Aria2c Download
-alias dbc="gcc -g3 -O0 -o .out "                                              # Debug C
-alias dbx="g++ -std=c++20 -g3 -O0 -o .out "                                   # Debug C++
-
-# ESP-IDF
-alias idf='source /opt/esp-idf/export.sh'
-
-# ===============================================================================================
-# ZSH PLUGINS
-# ===============================================================================================
-
-# ZSH-SYNTAX-HIGHLIGHTING: Syntax highlighting for commands
-if [ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
-    source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# Use LS_COLORS when available.
+if [[ -n ${LS_COLORS-} ]]; then
+    zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 fi
 
-# ZSH-AUTOSUGGESTIONS: Autosuggestions based on command history
-if [ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]; then
-    source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-    ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#999'  # Light gray suggestions
-fi
+# Store completion cache in XDG cache directory.
+ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+command mkdir -p -- "$ZSH_CACHE_DIR"
 
-# ZOXIDE: Smart directory jumping
-if (( $+commands[zoxide] )); then
-    eval "$(zoxide init zsh)"
-fi
+autoload -Uz compinit
 
-# FZF: Key bindings and completion
-if [ -f /usr/share/fzf/key-bindings.zsh ]; then
-    source /usr/share/fzf/key-bindings.zsh
-    source /usr/share/fzf/completion.zsh
-fi
+# -d: explicitly use our custom completion dump.
+# -i: silently ignore insecure completion files/directories.
+compinit -i -d "$ZSH_CACHE_DIR/.zcompdump-$ZSH_VERSION"
 
-# FZF: Auto Tab Completion
-if [ -f /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh ]; then
-    source /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh
-
-    # 1. Preview directory tree when tabbing after 'cd'
-    zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --icons --color=always $realpath'
-    # 2. Preview file contents (code) when tabbing after 'nvim', 'cat', or 'bat'
-    zstyle ':fzf-tab:complete:*:*' fzf-preview 'bat --color=always --style=numbers --line-range \
-            :500 $realpath 2>/dev/null || eza -1 --icons --color=always $realpath 2>/dev/null'
-    # 3. Switch the UI to a cleaner look with rounded borders
-    zstyle ':fzf-tab:*' fzf-flags --height=50% --border=rounded --layout=reverse \
-            --color=header:italic
-fi
-
-# ZSH VI Mode Plugin
-if [ -f /usr/share/zsh/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh ]; then
-    source /usr/share/zsh/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh # Source Plugin
-
-    ZVM_CURSOR_STYLE_ENABLED=true # Cursor shape changes between modes
-    ZVM_SYSTEM_CLIPBOARD_ENABLED=true # Use system clipboard with y/p
-    ZVM_CLIPBOARD_COPY_CMD='wl-copy'
-    ZVM_CLIPBOARD_PASTE_CMD='wl-paste'
-
-    ZVM_VI_INSERT_ESCAPE_BINDKEY=jj
-
-    # Custom functions
-    my_zvm_custom_bindings() {
-        # --- F1: Accept AND Execute ---
-        zvm_bindkey viins '^[OP' autosuggest-execute
-        zvm_bindkey vicmd '^[OP' autosuggest-execute
-
-        # --- F2: Only Complete (Accept) ---
-        zvm_bindkey viins '^[OQ' autosuggest-accept
-        zvm_bindkey vicmd '^[OQ' autosuggest-accept
-    }
-    
-    # Register the function so zsh-vi-mode runs it at the perfect time
-    zvm_after_init_commands+=(my_zvm_custom_bindings)
-fi
 
 # ===============================================================================================
 # ENVIRONMENT VARIABLES
 # ===============================================================================================
 
-export MOZ_ENABLE_WAYLAND=1                      # The most important flag for Zen!
-export MOZ_DBUS_REMOTE=1                         # Improves IPC communication
+export EDITOR=nvim
+export VISUAL=nvim
 export MOZ_DISABLE_RDD_SANDBOX=1                 # Helps NVIDIA hardware decoding
-export EGL_PLATFORM=wayland                      # Forces the correct rendering backend
-export EDITOR=nvim                               # Default Editor
-export PATH="$HOME/.local/bin:$PATH"             # NPM & Other Binaries
+
+
+# ===============================================================================================
+# ALIASES
+# ===============================================================================================
+
+# -------------------------------- EZA --------------------------------
+
+alias l='eza -s=name --group-directories-first'
+alias ls='eza -s=name --icons --group-directories-first'
+alias ll='eza -l -s=name --icons --group-directories-first'
+alias la='eza -A -s=name --icons --group-directories-first'
+alias lla='eza -la -s=name --icons --group-directories-first'
+
+alias lt='eza -s=name --tree --icons --group-directories-first'
+alias l2='eza -s=name --tree --icons --level=2 --group-directories-first'
+
+
+# -------------------------------- MISC --------------------------------
+
+alias lg='lazygit'
+
+alias dbc='gcc -g3 -O0 -o .out '
+alias dbx='g++ -std=c++20 -g3 -O0 -o .out '
+
+
+# ===============================================================================================
+# ZOXIDE
+# ===============================================================================================
+
+if (( $+commands[zoxide] )); then
+    eval "$(zoxide init zsh)"
+fi
+
+
+# ===============================================================================================
+# FZF COMPLETION
+# ===============================================================================================
+
+# Load FZF completion before fzf-tab so fzf-tab can wrap its Tab binding.
+
+if [[ -r /usr/share/fzf/completion.zsh ]]; then
+    source /usr/share/fzf/completion.zsh
+fi
+
+
+# ===============================================================================================
+# FZF-TAB
+# ===============================================================================================
+
+if [[ -r /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh ]]; then
+    source /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh
+
+    # Preview directories when completing cd.
+    zstyle ':fzf-tab:complete:cd:*' fzf-preview \
+        'eza -1 --icons --color=always -- "$realpath" 2>/dev/null'
+
+    # Preview files with bat; fall back to eza.
+    zstyle ':fzf-tab:complete:*:*' fzf-preview \
+        'bat --color=always --style=numbers --line-range=:500 -- "$realpath" 2>/dev/null || eza -1 --icons --color=always -- "$realpath" 2>/dev/null'
+
+    # FZF interface.
+    zstyle ':fzf-tab:*' fzf-flags \
+        --height=50% \
+        --border=rounded \
+        --layout=reverse \
+        --color=header:italic
+fi
+
+
+# ===============================================================================================
+# ZSH AUTOSUGGESTIONS
+# ===============================================================================================
+
+if [[ -r /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+    ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#999'
+    source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+fi
+
+
+# ===============================================================================================
+# ZSH VI MODE
+# ===============================================================================================
+
+if [[ -r /usr/share/zsh/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh ]]; then
+
+    # Configure Zsh Vi Mode before loading it.
+    function zvm_config() {
+        ZVM_SYSTEM_CLIPBOARD_ENABLED=true
+        ZVM_CLIPBOARD_COPY_CMD='wl-copy'
+        ZVM_CLIPBOARD_PASTE_CMD='wl-paste'
+
+        ZVM_VI_INSERT_ESCAPE_BINDKEY=jj
+    }
+
+
+    # Load FZF keybindings after Zsh Vi Mode initializes.
+    function zvm_after_init() {
+        if [[ -r /usr/share/fzf/key-bindings.zsh ]]; then
+            source /usr/share/fzf/key-bindings.zsh
+        fi
+    }
+
+
+    # Restore custom bindings after Zsh Vi Mode loads its lazy keybindings.
+    function zvm_after_lazy_keybindings() {
+        local keymap
+
+        # Keep fzf-tab on TAB in insert mode.
+        if (( $+widgets[fzf-tab-complete] )); then
+            zvm_bindkey viins '^I' fzf-tab-complete
+        fi
+
+        # Restore FZF shortcuts in insert and normal modes.
+        for keymap in viins vicmd; do
+
+            if (( $+widgets[fzf-history-widget] )); then
+                zvm_bindkey "$keymap" '^R' fzf-history-widget
+            fi
+
+            if (( $+widgets[fzf-file-widget] )); then
+                zvm_bindkey "$keymap" '^T' fzf-file-widget
+            fi
+
+            if (( $+widgets[fzf-cd-widget] )); then
+                zvm_bindkey "$keymap" $'\ec' fzf-cd-widget
+            fi
+
+            # F1: Accept and execute autosuggestion.
+            if (( $+widgets[autosuggest-execute] )); then
+                zvm_bindkey "$keymap" $'\eOP' autosuggest-execute
+            fi
+
+            # F2: Accept autosuggestion without executing.
+            if (( $+widgets[autosuggest-accept] )); then
+                zvm_bindkey "$keymap" $'\eOQ' autosuggest-accept
+            fi
+
+        done
+    }
+
+
+    # Initialize immediately so later plugins can wrap the widgets correctly.
+    ZVM_INIT_MODE=sourcing
+
+    source /usr/share/zsh/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh
+fi
+
+
+# ===============================================================================================
+# ZSH SYNTAX HIGHLIGHTING
+# MUST BE SOURCED LAST
+# ===============================================================================================
+
+if [[ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+    source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi
+
 
 # ===============================================================================================
 # END OF .ZSHRC
 # ===============================================================================================
+
