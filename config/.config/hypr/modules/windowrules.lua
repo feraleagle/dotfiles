@@ -34,6 +34,11 @@ hl.window_rule({
 	opacity = "0.85",
 })
 
+hl.window_rule({
+	match = { class = "^(org.fooyin.fooyin)$" },
+	workspace = "special:music",
+})
+
 -- Opacity Rules
 hl.window_rule({
 	match = { title = ".*YouTube.*" },
