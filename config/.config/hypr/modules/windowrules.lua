@@ -37,6 +37,7 @@ hl.window_rule({
 hl.window_rule({
 	match = { class = "^(org.fooyin.fooyin)$" },
 	workspace = "special:music",
+	opacity = "0.90",
 })
 
 -- Opacity Rules
